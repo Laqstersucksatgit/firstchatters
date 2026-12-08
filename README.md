@@ -15,6 +15,10 @@
 - **Badges.** Shows Streamer, Mod, VIP, Founder, Sub (with month count), Prime, Turbo and Verified badges.
 - **Filters.** Show everyone, or only subs, mods and VIPs, or first-timers. Bots like Nightbot and StreamElements can be hidden.
 - **Make it yours.** Choose newest or oldest on top, set how many rows show before scrolling (1 to 20), change the font size, and pick which name colors are allowed.
+- **Stream recap.** Pressing Clear list shows a shareable recap card (chatters, messages, first-timers, first in chat, top chatter) that you can save as an image or copy as text.
+- **Themes.** Choose from 8 rainbow accent colors in dark or light mode.
+- **Alerts.** Turn on an optional chime and screen flash for 👋 first-timers or for people on your own alert list.
+- **Resizable and swappable.** Drag the grip to resize chat, and put the feed on either side.
 - **Private by design.** No login and no server. The app only reads public chat and never posts, and your feed is saved only in your own browser.
 
 ## Quick start
