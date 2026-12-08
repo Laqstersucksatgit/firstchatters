@@ -106,6 +106,8 @@ body.dragging{user-select:none;cursor:ns-resize}body.overlay .grip{display:none}
 @media(max-width:860px){.grid,.grid.swap{grid-template-columns:minmax(0,1fr)}.grid.swap>section:first-child{order:0}.msgs{height:var(--ph,420px)}}
 @media(max-width:520px){input{width:100%}.meta .ct{display:none}.row{padding:12px}}
 @media(prefers-reduced-motion:reduce){.live.on i{animation:none}.row{transition:none}}
+.plat{display:flex;gap:4px;padding:4px;border:1px solid var(--line);border-radius:99px;background:var(--s1)}.plat .pill{height:36px;border:0;padding:0 14px;font-size:13px;display:inline-flex;align-items:center;gap:7px;background:transparent}
+.plat .pill i{width:9px;height:9px;border-radius:50%}.plat .pill.on{background:var(--s2);color:var(--ink);border:0;box-shadow:inset 0 0 0 1px var(--acc)}
 .themes{display:flex;flex-wrap:wrap;gap:8px}.themes button{width:36px;height:36px;border-radius:50%;border:2px solid transparent;cursor:pointer;background:linear-gradient(135deg,var(--a),var(--b))}
 .themes button.on{border-color:var(--ink);box-shadow:0 0 0 3px var(--bg) inset}
 .vip{width:100%;height:40px;font-size:14px;border-radius:12px;padding:0 12px}
@@ -131,7 +133,8 @@ body.flash::after{animation:flash 1.4s ease-out}@keyframes flash{0%{box-shadow:i
     <div class="stats" id="stats"><b>0</b> chatters · <b>0</b> messages · <b>0</b> unseen</div>
   </header>
   <div class="bar">
-    <input id="chan" placeholder="Twitch channel" aria-label="Twitch channel" autocomplete="off" spellcheck="false">
+    <div class="plat seg" id="plat"><button class="pill" data-p="twitch"><i style="background:#9146ff"></i>Twitch</button><button class="pill" data-p="kick"><i style="background:#53fc18"></i>Kick</button></div>
+    <input id="chan" placeholder="Twitch channel" aria-label="Channel name" autocomplete="off" spellcheck="false">
     <button class="round main" id="go" title="Connect" aria-label="Connect"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg></button>
     <button class="pill" id="bots" title="Hide Nightbot, StreamElements and friends">Hide bots</button>
     <button class="pill" id="allseen">Mark all seen</button>
@@ -165,7 +168,7 @@ body.flash::after{animation:flash 1.4s ease-out}@keyframes flash{0%{box-shadow:i
     </section>
   </div>
   <div class="grip" id="grip" role="separator" aria-orientation="horizontal" aria-label="Drag to resize the chat panel" title="Drag to resize · double-click to reset" tabindex="0"><i></i></div>
-  <div class="foot"><button class="pill" id="demo" style="margin-bottom:12px">Demo chat</button><br>Reads chat anonymously, so no login or password is needed. Glowing rows haven't been marked seen yet: tap the check once you've said hi. For OBS, add <code>https://firstchatters.live/?channel=yourname</code> as a Browser source, or <code>&amp;overlay=1</code> for a see-through background. Not affiliated with or endorsed by Twitch.</div>
+  <div class="foot"><button class="pill" id="demo" style="margin-bottom:12px">Demo chat</button><br>Reads chat anonymously, so no login or password is needed. Glowing rows haven't been marked seen yet: tap the check once you've said hi. Works with Twitch and Kick. For OBS, add <code>https://firstchatters.live/?channel=yourname</code> (or <code>?kick=yourname</code>) as a Browser source, or <code>&amp;overlay=1</code> for a see-through background. Not affiliated with or endorsed by Twitch.</div>
   <div class="credit">Created by <a href="https://guns.lol/laqqy" target="_blank" rel="noopener">Laqqy</a></div>
   <div class="credit" style="margin-top:6px"><a href="https://ko-fi.com/laqqy" target="_blank" rel="noopener">Made by a streamer, for streamers</a></div>
 </div>
@@ -175,13 +178,14 @@ body.flash::after{animation:flash 1.4s ease-out}@keyframes flash{0%{box-shadow:i
     <button class="x" id="mx" aria-label="Close">×</button>
     <h2 id="mt">firstchatters<span>.live</span></h2>
     <p class="lead">Never miss a hello. Every person who chats lands in a feed in the order they first spoke this stream, so nobody gets buried in a fast chat.</p>
-    <div class="tabs" id="tabs"><button class="pill on" data-t="what">What it does</button><button class="pill" data-t="uses">Use cases</button><button class="pill" data-t="obs">OBS setup</button><button class="pill" data-t="new">What's new <span class="newb">1.1</span></button></div>
+    <div class="tabs" id="tabs"><button class="pill on" data-t="what">What it does</button><button class="pill" data-t="uses">Use cases</button><button class="pill" data-t="obs">OBS setup</button><button class="pill" data-t="new">What's new <span class="newb">1.2</span></button></div>
     <section class="on" data-s="what">
       <ul>
         <li><b>First-message feed.</b> Chatters are listed by when they first spoke. Late arrivals join the feed as they show up.</li>
         <li><b>Unseen glow.</b> New names glow until you tap ✓, and the header counts how many you haven't greeted yet.</li>
         <li><b>Focus on one person.</b> Click any name to highlight them and see only their messages. Click again to see everyone.</li>
         <li><b>👋 First-timers and badges.</b> People chatting in your channel for the first time ever get a wave. Mods, VIPs, subs (with months) and more get their badges.</li>
+        <li><b>Twitch and Kick.</b> Switch platforms with the Twitch / Kick toggle next to the channel box.</li>
         <li><b>Make it yours.</b> Settings let you change the feed order, how many rows show, font size, allowed name colors and role filters.</li>
       </ul>
       <p class="tip">No login needed. The app only reads public chat and never posts, and your feed is saved only in your own browser.</p>
@@ -200,7 +204,7 @@ body.flash::after{animation:flash 1.4s ease-out}@keyframes flash{0%{box-shadow:i
       <h4>Option A: private dock (only you see it)</h4>
       <ol>
         <li>In OBS, open <b>Docks → Custom Browser Docks…</b></li>
-        <li>Name it <code>First Chatters</code> and paste <code>https://firstchatters.live/?channel=yourname</code>, using your own channel name.</li>
+        <li>Name it <code>First Chatters</code> and paste <code>https://firstchatters.live/?channel=yourname</code>, using your own channel name. On Kick, use <code>?kick=yourname</code> instead.</li>
         <li>Click Apply. It opens as a panel you can snap next to your scenes, and you can click names right inside it.</li>
       </ol>
       <h4>Option B: on stream (viewers see it)</h4>
@@ -213,6 +217,11 @@ body.flash::after{animation:flash 1.4s ease-out}@keyframes flash{0%{box-shadow:i
       <p class="tip">Running it from a downloaded file? In the Browser source, tick <b>Local file</b> and choose index.html. Settings are saved separately inside OBS, so set them once there.</p>
     </section>
     <section data-s="new">
+      <div class="ver"><b>Version 1.2</b><span>December 2026</span></div>
+      <ul>
+        <li><b>Kick support!</b> Use the Twitch / Kick switch next to the channel box, or link straight to <code>firstchatters.live/?kick=yourname</code>. Kick badges like OG, Sub gifter and Verified show up too.</li>
+        <li>Kick doesn't tell apps who is chatting for the first time ever, so 👋 first-timer waves and alerts are Twitch-only for now. Your alert list works on both.</li>
+      </ul>
       <div class="ver"><b>Version 1.1</b><span>December 2026</span></div>
       <ul>
         <li><b>Stream recap.</b> Pressing Clear list now shows a recap card first: total chatters, messages, 👋 first-timers, who was first in chat and your top chatter. Save it as an image or copy it as text to share.</li>
@@ -250,7 +259,7 @@ const rgb=h=>{h=h.replace('#','');if(h.length===3)h=h.replace(/./g,'$&$&');const
 const dist=(a,b)=>{a=rgb(a);b=rgb(b);return(a[0]-b[0])**2*2+(a[1]-b[1])**2*4+(a[2]-b[2])**2*3};
 const KEY='firstchatters.v1';
 const THEMES=[['pink','Pink','#f472d0','#a78bfa'],['red','Red','#ff4d5e','#ff8a5b'],['orange','Orange','#ff8a3d','#ffc14d'],['yellow','Yellow','#ffd23f','#ff9f1c'],['green','Green','#34d399','#a3e635'],['blue','Blue','#3b82f6','#22d3ee'],['indigo','Indigo','#6366f1','#a78bfa'],['violet','Violet','#a855f7','#f472d0']];
-const DEF={theme:'pink',mode:'dark',alFirst:false,alVip:false,alFlash:true,vol:60,vip:'',swap:false,ph:0,role:'all',badges:true,newestTop:true,rows:10,fs:15,colors:PAL.map(p=>p[0])};
+const DEF={platform:'twitch',theme:'pink',mode:'dark',alFirst:false,alVip:false,alFlash:true,vol:60,vip:'',swap:false,ph:0,role:'all',badges:true,newestTop:true,rows:10,fs:15,colors:PAL.map(p=>p[0])};
 let S={channel:'',chatters:[],msgs:[],hideBots:false,started:Date.now(),set:{...DEF}};
 let sel=null,ws=null,demoT=null,retry=0,want=false;
 const load=()=>{try{const v=JSON.parse(localStorage.getItem(KEY));if(v&&v.chatters)S=Object.assign(S,v)}catch(e){}S.set=Object.assign({...DEF},S.set||{})};
@@ -269,6 +278,9 @@ founder:['Founder','#d4a017','<path d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-
 subscriber:['Sub','#8205b4','<path d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1L3.2 9.5l6.1-.9z"/>'],
 premium:['Prime','#0e9dd9','<path d="M3 18L2 7l5 4 5-7 5 7 5-4-1 11z"/>'],
 turbo:['Turbo','#59399a','<path d="M13 2L4 14h7l-1 8 9-12h-7z"/>'],
+og:['OG','#c58a00','<path d="M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zm0 4a5 5 0 1 1 0 10 5 5 0 0 1 0-10z"/>'],
+gifter:['Sub gifter','#2563eb','<path d="M4 10h16v4H4zM5 14h14v7H5zM11 10h2v11h-2zM12 10c-2-4-6-4-6-1.5S10 10 12 10c2 0 6-.5 6-1.5S14 6 12 10z"/>'],
+staff:['Staff','#111827','<path d="M12 2l3 7h7l-5.5 4.5 2 7.5L12 16.5 5.5 21l2-7.5L2 9h7z"/>'],
 partner:['Verified','#9147ff','<path d="M5 12.5l4.5 4.5L19.5 7" fill="none" stroke="#fff" stroke-width="3.2"/>']};
 const BORD=Object.keys(BD);
 const badgeHtml=c=>!S.set.badges||!c.badges?'':c.badges.slice().sort((a,b)=>BORD.indexOf(a[0])-BORD.indexOf(b[0])).map(([k,mo])=>{const d=BD[k];if(!d)return'';
@@ -373,11 +385,37 @@ function parse(line){
 }
 function setLive(on,t){$('live').classList.toggle('on',on);$('livetx').textContent=t}
 function connect(){
-  const ch=$('chan').value.trim().replace(/^#|^https?:\/\/(www\.)?twitch\.tv\//,'').toLowerCase();
-  if(!/^\w{2,25}$/.test(ch)){toast('Type a Twitch channel name first');$('chan').focus();return}
+  const plat=S.set.platform==='kick'?'kick':'twitch';
+  let raw=$('chan').value.trim().replace(/^@|^#|^https?:\/\/(www\.)?(twitch\.tv|kick\.com)\//,'').replace(/\/.*$/,'').toLowerCase();
+  let rid='';const mm=raw.match(/^([\w-]+):(\d+)$/);if(mm){raw=mm[1];rid=mm[2]}
+  const ok=plat==='kick'?/^[\w-]{2,30}$/.test(raw):/^\w{2,25}$/.test(raw);
+  if(!ok){toast(`Type a ${plat==='kick'?'Kick':'Twitch'} channel name first`);$('chan').focus();return}
   stopDemo();
-  if(S.channel&&S.channel!==ch){S.chatters=[];S.msgs=[];S.started=Date.now();sel=null}
-  S.channel=ch;save();render();want=true;open(ch);
+  const key=plat+':'+raw;
+  if(S.channel&&(S.chKey||'twitch:'+S.channel)!==key){S.chatters=[];S.msgs=[];S.started=Date.now();sel=null}
+  S.channel=raw;S.chKey=key;save();render();want=true;plat==='kick'?openKick(raw,rid):open(raw);
+}
+const KBADGE={broadcaster:'broadcaster',moderator:'moderator',vip:'vip',og:'og',founder:'founder',subscriber:'subscriber',verified:'partner',sub_gifter:'gifter',staff:'staff'};
+async function openKick(slug,rid){
+  try{ws&&ws.close()}catch(e){}
+  setLive(false,'Finding Kick channel…');
+  let id=rid;
+  if(!id){try{const r=await fetch('/api/kick/'+encodeURIComponent(slug));const j=await r.json();id=j&&j.chatroom_id}catch(e){}}
+  if(!id){setLive(false,'Kick channel not found');toast(`Couldn't look up "${slug}" on Kick. Check the spelling, or enter name:chatroomID`);return}
+  setLive(false,'Connecting…');
+  try{ws=new WebSocket('wss://ws-us2.pusher.com/app/32cbd69e4b950bf97679?protocol=7&client=js&version=8.4.0&flash=false')}catch(e){blocked();return}
+  const me=ws;let joined=false;
+  ws.onmessage=e=>{let m;try{m=JSON.parse(e.data)}catch(x){return}
+    if(m.event==='pusher:connection_established')me.send(JSON.stringify({event:'pusher:subscribe',data:{auth:'',channel:`chatrooms.${id}.v2`}}));
+    else if(m.event==='pusher:ping')me.send(JSON.stringify({event:'pusher:pong',data:{}}));
+    else if(m.event==='pusher_internal:subscription_succeeded'){joined=true;retry=0;setLive(true,'Live on Kick · '+slug)}
+    else if(m.event==='App\\Events\\ChatMessageEvent'){let d;try{d=typeof m.data==='string'?JSON.parse(m.data):m.data}catch(x){return}
+      const sd=d&&d.sender;if(!sd||!sd.username)return;const idn=sd.identity||{};
+      const badges=(idn.badges||[]).map(b=>[KBADGE[b.type],b.type==='subscriber'?(+b.count||0):0]).filter(b=>b[0]&&BD[b[0]]);
+      const text=String(d.content||'').replace(/\[emote:\d+:([^\]]*)\]/g,'$1');
+      addMsg(String(sd.slug||sd.username).toLowerCase(),sd.username,/^#[0-9a-f]{3,6}$/i.test(idn.color||'')?idn.color:'',text,Date.parse(d.created_at)||Date.now(),false,badges)}};
+  ws.onerror=()=>{if(!joined&&retry===0)blocked()};
+  ws.onclose=()=>{if(ws!==me)return;setLive(false,'Reconnecting…');if(want){retry++;setTimeout(()=>want&&ws===me&&openKick(slug,id),Math.min(30000,1000*2**retry))}};
 }
 function open(ch){
   try{ws&&ws.close()}catch(e){}
@@ -392,7 +430,7 @@ function open(ch){
   ws.onerror=()=>{if(!joined&&retry===0)blocked()};
   ws.onclose=()=>{if(ws!==me)return;setLive(false,'Reconnecting…');if(want){retry++;setTimeout(()=>want&&ws===me&&open(ch),Math.min(30000,1000*2**retry))}};
 }
-function blocked(){toast('Could not reach Twitch chat from here. Open the downloaded file in your browser or OBS, or try Demo chat.')}
+function blocked(){toast('Could not reach chat from here. Open the downloaded file in your browser or OBS, or try Demo chat.')}
 
 // Demo mode for previews where Twitch can't be reached
 const DB={pixelpanda:[['moderator',0],['subscriber',14]],NovaRune:[['vip',0],['premium',0]],cozyfrog42:[['subscriber',3]],MintyMoth:[['founder',22]],ZeroLagZed:[['turbo',0]],berrypie:[['subscriber',1],['premium',0]],Lumen:[['moderator',0]]};
@@ -402,7 +440,7 @@ function stopDemo(){clearInterval(demoT);demoT=null;$('demo').classList.remove('
 function demo(){
   if(demoT){stopDemo();setLive(false,'Offline');return}
   want=false;try{ws&&ws.close()}catch(e){}
-  S.channel='demo stream';S.chatters=[];S.msgs=[];S.started=Date.now();sel=null;
+  S.channel='demo stream';S.chKey='demo';S.chatters=[];S.msgs=[];S.started=Date.now();sel=null;
   $('demo').classList.add('on');setLive(true,'Demo chat');let k=0;
   const tick=()=>{const pool=Math.min(DN.length,2+Math.floor(k/3));const n=DN[Math.floor(Math.random()*pool)];
     addMsg(n.toLowerCase(),n,'',DT[Math.floor(Math.random()*DT.length)],Date.now(),Math.random()<.3,DB[n]||[]);k++};
@@ -432,7 +470,7 @@ $('tabs').onclick=e=>{const b=e.target.closest('[data-t]');if(!b)return;for(cons
 const flip=()=>{S.set.newestTop=!S.set.newestTop;save();render();$('feed').scrollTop=S.set.newestTop?0:1e9};
 $('ord').onclick=flip;$('ord2').onclick=flip;
 $('setb').onclick=()=>{const o=$('set').classList.toggle('open');$('setb').classList.toggle('on',o);$('setb').setAttribute('aria-expanded',o)};
-const applySet=()=>{const z=S.set;const th=THEMES.find(t=>t[0]===z.theme)||THEMES[0],de=document.documentElement;
+const applySet=()=>{const z=S.set;for(const b of $('plat').children)b.classList.toggle('on',b.dataset.p===z.platform);$('chan').placeholder=(z.platform==='kick'?'Kick':'Twitch')+' channel';const th=THEMES.find(t=>t[0]===z.theme)||THEMES[0],de=document.documentElement;
   de.style.setProperty('--acc',th[2]);de.style.setProperty('--acc2',th[3]);de.dataset.mode=z.mode;
   $('themes').innerHTML=THEMES.map(t=>`<button style="--a:${t[2]};--b:${t[3]}" data-th="${t[0]}" class="${t[0]===th[0]?'on':''}" title="${t[1]}" aria-label="${t[1]} theme" aria-pressed="${t[0]===th[0]}"></button>`).join('');
   for(const b of $('mode').children)b.classList.toggle('on',b.dataset.m===z.mode);
@@ -452,6 +490,7 @@ $('bdg').onclick=()=>{S.set.badges=!S.set.badges;save();applySet();render()};
   g.addEventListener('pointerup',end);g.addEventListener('pointercancel',end);
   g.addEventListener('dblclick',()=>{S.set.ph=0;document.documentElement.style.removeProperty('--ph');save();toast('Panel height reset')});
   g.addEventListener('keydown',e=>{if(e.key==='ArrowDown'||e.key==='ArrowUp'){e.preventDefault();setH($('msgs').offsetHeight+(e.key==='ArrowDown'?40:-40))}});}
+$('plat').onclick=e=>{const b=e.target.closest('[data-p]');if(!b||b.dataset.p===S.set.platform)return;S.set.platform=b.dataset.p;save();applySet();$('chan').focus()};
 $('themes').onclick=e=>{const b=e.target.closest('[data-th]');if(!b)return;S.set.theme=b.dataset.th;save();applySet()};
 $('mode').onclick=e=>{const b=e.target.closest('[data-m]');if(!b)return;S.set.mode=b.dataset.m;save();applySet();render()};
 ['alFirst','alVip','alFlash'].forEach(k=>$(k).onclick=()=>{S.set[k]=!S.set[k];save();applySet()});
@@ -472,7 +511,8 @@ setInterval(()=>sel&&render(),30000);
 load();applySet();
 const q=new URLSearchParams(location.search);
 if(q.get('overlay')==='1')document.body.classList.add('overlay');
-const qc=q.get('channel')||(location.hash.length>1?location.hash.slice(1):'');
+const qp=(q.get('platform')||'').toLowerCase();if(q.get('kick')){S.set.platform='kick'}else if(qp==='kick'||qp==='twitch'){S.set.platform=qp}applySet();
+const qc=q.get('kick')||q.get('channel')||(location.hash.length>1?location.hash.slice(1):'');
 $('chan').value=qc||(S.channel!=='demo stream'?S.channel:'')||'';
 render();
 if(qc||(S.channel&&S.channel!=='demo stream'&&S.chatters.length))connect();

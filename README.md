@@ -1,6 +1,6 @@
 # firstchatters.live
 
-**Never miss a hello.** A free Twitch chat companion that lists every chatter in the order they first spoke this stream, so nobody gets buried in a fast chat.
+**Never miss a hello.** A free Twitch and Kick chat companion that lists every chatter in the order they first spoke this stream, so nobody gets buried in a fast chat.
 
 🔗 **Live app:** [firstchatters.live](https://firstchatters.live)
 
@@ -15,6 +15,7 @@
 - **Badges.** Shows Streamer, Mod, VIP, Founder, Sub (with month count), Prime, Turbo and Verified badges.
 - **Filters.** Show everyone, or only subs, mods and VIPs, or first-timers. Bots like Nightbot and StreamElements can be hidden.
 - **Make it yours.** Choose newest or oldest on top, set how many rows show before scrolling (1 to 20), change the font size, and pick which name colors are allowed.
+- **Twitch and Kick.** Flip the platform switch next to the channel box, or link straight to `?kick=yourname`.
 - **Stream recap.** Pressing Clear list shows a shareable recap card (chatters, messages, first-timers, first in chat, top chatter) that you can save as an image or copy as text.
 - **Themes.** Choose from 8 rainbow accent colors in dark or light mode.
 - **Alerts.** Turn on an optional chime and screen flash for 👋 first-timers or for people on your own alert list.
@@ -48,11 +49,12 @@ You can also skip typing by opening `https://firstchatters.live/?channel=yournam
 | Option | What it does |
 | --- | --- |
 | `?channel=name` | Connects to that channel automatically |
+| `?kick=name` | Connects to that Kick channel automatically |
 | `&overlay=1` | Gives a transparent background and hides the controls (for OBS) |
 
 ## Run it yourself
 
-It's a single `index.html` file with no build step and no dependencies. You can download it and open it in any browser, or host it on any static host, such as Cloudflare Pages, Netlify or GitHub Pages.
+It's a single `index.html` file with no build step and no dependencies. You can download it and open it in any browser, or host it on any static host, such as Cloudflare Pages, Netlify or GitHub Pages. Kick support also uses a tiny Cloudflare Pages Function (`functions/api/kick/[slug].js`) to look up the chatroom ID, which Pages deploys automatically. On other hosts, Kick still works if you type `name:chatroomID` in the channel box.
 
 **Self-hosting is welcome!** You're free to host your own copy, tweak it for your community, or build on it. Just follow the MIT License below: keep the copyright notice and license text in your copy. If you find it useful, support is always appreciated 💜
 
