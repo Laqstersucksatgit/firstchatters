@@ -54,7 +54,7 @@ You can also skip typing by opening `https://firstchatters.live/?channel=yournam
 
 ## Run it yourself
 
-It's a single `index.html` file with no build step and no dependencies. You can download it and open it in any browser, or host it on any static host, such as Cloudflare Pages, Netlify or GitHub Pages. Kick support also uses a tiny Cloudflare Pages Function (`functions/api/kick/[slug].js`) to look up the chatroom ID, which Pages deploys automatically. On other hosts, Kick still works if you type `name:chatroomID` in the channel box.
+It's a single `index.html` file with no build step and no dependencies. You can download it and open it in any browser, or host it on any static host, such as Cloudflare Pages, Netlify or GitHub Pages. Kick support also needs the two small Cloudflare Pages Functions in `functions/` (a channel lookup and a read-only chat relay, because Kick's chat server only accepts connections from kick.com). Pages deploys them automatically; on other static hosts, Twitch works but Kick won't.
 
 **Self-hosting is welcome!** You're free to host your own copy, tweak it for your community, or build on it. Just follow the MIT License below: keep the copyright notice and license text in your copy. If you find it useful, support is always appreciated 💜
 

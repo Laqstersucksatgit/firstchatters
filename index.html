@@ -403,17 +403,16 @@ async function openKick(slug,rid){
   if(!id){try{const r=await fetch('/api/kick/'+encodeURIComponent(slug));const j=await r.json();id=j&&j.chatroom_id}catch(e){}}
   if(!id){setLive(false,'Kick channel not found');toast(`Couldn't look up "${slug}" on Kick. Check the spelling, or enter name:chatroomID`);return}
   setLive(false,'Connecting…');
-  try{ws=new WebSocket('wss://ws-us2.pusher.com/app/32cbd69e4b950bf97679?protocol=7&client=js&version=8.4.0&flash=false')}catch(e){blocked();return}
+  if(!/^https?:$/.test(location.protocol)){toast('Kick chat needs the website version: open firstchatters.live');setLive(false,'Offline');return}
+  try{ws=new WebSocket(location.origin.replace(/^http/,'ws')+'/api/kickchat/'+id)}catch(e){blocked();return}
   const me=ws;let joined=false;
-  ws.onmessage=e=>{let m;try{m=JSON.parse(e.data)}catch(x){return}
-    if(m.event==='pusher:connection_established')me.send(JSON.stringify({event:'pusher:subscribe',data:{auth:'',channel:`chatrooms.${id}.v2`}}));
-    else if(m.event==='pusher:ping')me.send(JSON.stringify({event:'pusher:pong',data:{}}));
-    else if(m.event==='pusher_internal:subscription_succeeded'){joined=true;retry=0;setLive(true,'Live on Kick · '+slug)}
-    else if(m.event==='App\\Events\\ChatMessageEvent'){let d;try{d=typeof m.data==='string'?JSON.parse(m.data):m.data}catch(x){return}
-      const sd=d&&d.sender;if(!sd||!sd.username)return;const idn=sd.identity||{};
-      const badges=(idn.badges||[]).map(b=>[KBADGE[b.type],b.type==='subscriber'?(+b.count||0):0]).filter(b=>b[0]&&BD[b[0]]);
-      const text=String(d.content||'').replace(/\[emote:\d+:([^\]]*)\]/g,'$1');
-      addMsg(String(sd.slug||sd.username).toLowerCase(),sd.username,/^#[0-9a-f]{3,6}$/i.test(idn.color||'')?idn.color:'',text,Date.parse(d.created_at)||Date.now(),false,badges)}};
+  ws.onmessage=e=>{let d;try{d=JSON.parse(e.data)}catch(x){return}
+    if(d.type==='ready'){joined=true;retry=0;setLive(true,'Live on Kick · '+slug);return}
+    if(d.type==='error'){toast('Kick chat: '+d.message);return}
+    const sd=d&&d.sender;if(!sd||!sd.username)return;const idn=sd.identity||{};
+    const badges=(idn.badges||[]).map(b=>[KBADGE[b.type],b.type==='subscriber'?(+b.count||0):0]).filter(b=>b[0]&&BD[b[0]]);
+    const text=String(d.content||'').replace(/\[emote:\d+:([^\]]*)\]/g,'$1');
+    addMsg(String(sd.slug||sd.username).toLowerCase(),sd.username,/^#[0-9a-f]{3,6}$/i.test(idn.color||'')?idn.color:'',text,Date.parse(d.created_at)||Date.now(),false,badges)};
   ws.onerror=()=>{if(!joined&&retry===0)blocked()};
   ws.onclose=()=>{if(ws!==me)return;setLive(false,'Reconnecting…');if(want){retry++;setTimeout(()=>want&&ws===me&&openKick(slug,id),Math.min(30000,1000*2**retry))}};
 }
