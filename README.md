@@ -1,4 +1,4 @@
-# first.chatters
+# firstchatters.live
 
 **Never miss a hello.** A free Twitch chat companion that lists every chatter in the order they first spoke this stream, so nobody gets buried in a fast chat.
 
