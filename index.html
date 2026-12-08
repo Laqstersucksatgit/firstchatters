@@ -38,7 +38,8 @@ h1{font-size:clamp(34px,6vw,52px);line-height:1.05;font-weight:800;margin:4px 0 
 .live{display:inline-flex;align-items:center;gap:6px;font-size:12px;font-weight:600;padding:3px 10px;border-radius:99px;background:var(--s2);color:var(--mute);vertical-align:middle;margin-left:8px}
 .live i{width:8px;height:8px;border-radius:50%;background:var(--faint)}.live.on{color:var(--ink)}.live.on i{background:#ff3b6b;box-shadow:0 0 10px #ff3b6b;animation:pulse 1.6s infinite}
 @keyframes pulse{50%{opacity:.35}}
-.bar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:20px 0 26px}
+.bar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:20px 0 10px}
+.status{margin:0 0 22px}.status .live{margin-left:0;font-size:13px;padding:5px 14px}
 .round{width:44px;height:44px;border-radius:50%;display:grid;place-items:center;border:1px solid var(--line);background:var(--s1);color:var(--ink);cursor:pointer}
 .round.main{background:var(--ink);color:var(--bg);border:0}.round svg{width:18px;height:18px}
 .pill,input{height:44px;border-radius:99px;border:1px solid var(--line);background:var(--s1);color:var(--ink);font:600 14px Poppins,sans-serif;padding:0 18px;cursor:pointer}
@@ -140,8 +141,8 @@ body.flash::after{animation:flash 1.4s ease-out}@keyframes flash{0%{box-shadow:i
     <button class="pill" id="allseen">Mark all seen</button>
     <button class="pill" id="reset">Clear list</button>
     <button class="pill" id="setb" aria-expanded="false">Settings</button>
-    <span class="live" id="live"><i></i><span id="livetx">Offline</span></span>
   </div>
+  <div class="status"><span class="live" id="live"><i></i><span id="livetx">Offline</span></span></div>
   <div class="set" id="set">
     <div><h3>Feed order</h3><button class="pill" id="ord2"></button></div>
     <div><h3>Chatters shown before scrolling <output id="rowsv"></output></h3><input type="range" id="rows" min="1" max="20" step="1" aria-label="Chatters shown before scrolling"></div>
@@ -424,7 +425,7 @@ function open(ch){
   ws.onopen=()=>{me.send('CAP REQ :twitch.tv/tags twitch.tv/commands');me.send('PASS SCHMOOPIIE');me.send('NICK justinfan'+(10000+Math.floor(Math.random()*80000)));me.send('JOIN #'+ch)};
   ws.onmessage=e=>{for(const l of e.data.split('\r\n')){if(!l)continue;
     if(l.startsWith('PING'))me.send('PONG'+l.slice(4));
-    else if(/ JOIN #/.test(l)&&!joined){joined=true;retry=0;setLive(true,'Live in #'+ch)}
+    else if(/ JOIN #/.test(l)&&!joined){joined=true;retry=0;setLive(true,'Live on Twitch · '+ch)}
     else{const p=parse(l);if(p)addMsg(p.login,p.name,p.color,p.text,p.ts,p.firstEver,p.badges)}}};
   ws.onerror=()=>{if(!joined&&retry===0)blocked()};
   ws.onclose=()=>{if(ws!==me)return;setLive(false,'Reconnecting…');if(want){retry++;setTimeout(()=>want&&ws===me&&open(ch),Math.min(30000,1000*2**retry))}};
