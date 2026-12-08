@@ -63,7 +63,11 @@ input{cursor:text;font-weight:500;font-size:16px;width:220px}input::placeholder{
 .meta{display:flex;align-items:center;gap:10px;font:500 12px 'JetBrains Mono',monospace;color:#c9c9d2;white-space:nowrap}
 .ack{width:34px;height:34px;border-radius:50%;border:1px solid var(--line);background:#0e0e12;color:var(--mute);cursor:pointer;display:grid;place-items:center}
 .row.seen .ack{background:var(--ok);color:#000;border:0}.ack svg{width:15px;height:15px}
-.msgs{border-radius:18px;border:1px solid var(--line);background:#0d0d11;height:min(70vh,640px);overflow-y:auto;padding:8px 6px}
+.msgs{border-radius:18px;border:1px solid var(--line);background:#0d0d11;height:var(--ph,min(70vh,640px));overflow-y:auto;padding:8px 6px}
+.grip{height:26px;margin:6px 0 -6px;display:grid;place-items:center;cursor:ns-resize;touch-action:none;border-radius:99px}
+.grip i{width:64px;height:5px;border-radius:5px;background:#3a3a45;transition:background .15s,width .15s}
+.grip:hover i,.grip:focus-visible i,.grip.drag i{background:linear-gradient(90deg,var(--pink),var(--vio));width:96px}
+body.dragging{user-select:none;cursor:ns-resize}body.overlay .grip{display:none}
 .m{padding:8px 12px;border-radius:12px;font-size:calc(var(--fs) - 1px);overflow-wrap:anywhere}
 .m:hover{background:#16161b}.m time{font:500 11px 'JetBrains Mono',monospace;color:#6d6d78;margin-right:8px}
 .m b{cursor:pointer}.m.first{background:linear-gradient(90deg,#f472d014,transparent)}
@@ -88,7 +92,7 @@ input{cursor:text;font-weight:500;font-size:16px;width:220px}input::placeholder{
 @media(prefers-reduced-motion:reduce){.modal.open{animation:none}}
 .credit{margin-top:18px;text-align:center;font-size:14px;color:var(--mute)}.credit a{color:var(--pink);font-weight:700;text-decoration:none;text-shadow:0 0 14px #f472d088}.credit a:hover{text-decoration:underline}
 .foot code{color:#ddd;background:#16161b;padding:2px 6px;border-radius:6px}
-@media(max-width:860px){.grid{grid-template-columns:minmax(0,1fr)}.msgs{height:420px}}
+@media(max-width:860px){.grid{grid-template-columns:minmax(0,1fr)}.msgs{height:var(--ph,420px)}}
 @media(max-width:520px){input{width:100%}.meta .ct{display:none}.row{padding:12px}}
 @media(prefers-reduced-motion:reduce){.live.on i{animation:none}.row{transition:none}}
 </style>
@@ -128,6 +132,7 @@ input{cursor:text;font-weight:500;font-size:16px;width:220px}input::placeholder{
       <div class="msgs" id="msgs"></div>
     </section>
   </div>
+  <div class="grip" id="grip" role="separator" aria-orientation="horizontal" aria-label="Drag to resize the chat panel" title="Drag to resize · double-click to reset" tabindex="0"><i></i></div>
   <div class="foot"><button class="pill" id="demo" style="margin-bottom:12px">Demo chat</button><br>Reads chat anonymously, so no login or password is needed. Pink rows haven't been marked seen yet: tap the check once you've said hi. For OBS, add <code>https://firstchatters.live/?channel=yourname</code> as a Browser source, or <code>&amp;overlay=1</code> for a see-through background. Not affiliated with or endorsed by Twitch.</div>
   <div class="credit">Created by <a href="https://guns.lol/laqqy" target="_blank" rel="noopener">Laqqy</a></div>
   <div class="credit" style="margin-top:6px"><a href="https://ko-fi.com/laqqy" target="_blank" rel="noopener">Made by a streamer, for streamers</a></div>
@@ -188,7 +193,7 @@ const PAL=[['Pink','#f472d0'],['Hot pink','#ff69b4'],['Violet','#a78bfa'],['Purp
 const rgb=h=>{h=h.replace('#','');if(h.length===3)h=h.replace(/./g,'$&$&');const n=parseInt(h,16);return[n>>16&255,n>>8&255,n&255]};
 const dist=(a,b)=>{a=rgb(a);b=rgb(b);return(a[0]-b[0])**2*2+(a[1]-b[1])**2*4+(a[2]-b[2])**2*3};
 const KEY='firstchatters.v1';
-const DEF={role:'all',badges:true,newestTop:true,rows:10,fs:15,colors:PAL.map(p=>p[0])};
+const DEF={ph:0,role:'all',badges:true,newestTop:true,rows:10,fs:15,colors:PAL.map(p=>p[0])};
 let S={channel:'',chatters:[],msgs:[],hideBots:false,started:Date.now(),set:{...DEF}};
 let sel=null,ws=null,demoT=null,retry=0,want=false;
 const load=()=>{try{const v=JSON.parse(localStorage.getItem(KEY));if(v&&v.chatters)S=Object.assign(S,v)}catch(e){}S.set=Object.assign({...DEF},S.set||{})};
@@ -316,10 +321,18 @@ $('tabs').onclick=e=>{const b=e.target.closest('[data-t]');if(!b)return;for(cons
 const flip=()=>{S.set.newestTop=!S.set.newestTop;save();render();$('feed').scrollTop=S.set.newestTop?0:1e9};
 $('ord').onclick=flip;$('ord2').onclick=flip;
 $('setb').onclick=()=>{const o=$('set').classList.toggle('open');$('setb').classList.toggle('on',o);$('setb').setAttribute('aria-expanded',o)};
-const applySet=()=>{const z=S.set;$('role').innerHTML=ROLES.map(([k,t])=>`<button class="pill${z.role===k?' on':''}" data-r="${k}" aria-pressed="${z.role===k}">${t}</button>`).join('');$('bdg').textContent=z.badges?'Showing badges':'Badges hidden';$('bdg').classList.toggle('on',z.badges);document.documentElement.style.setProperty('--fs',z.fs+'px');$('rows').value=z.rows;$('rowsv').textContent=z.rows;$('fsz').value=z.fs;$('fsv').textContent=z.fs+'px';
+const applySet=()=>{const z=S.set;document.documentElement.style.setProperty('--ph',z.ph?z.ph+'px':'');if(!z.ph)document.documentElement.style.removeProperty('--ph');$('role').innerHTML=ROLES.map(([k,t])=>`<button class="pill${z.role===k?' on':''}" data-r="${k}" aria-pressed="${z.role===k}">${t}</button>`).join('');$('bdg').textContent=z.badges?'Showing badges':'Badges hidden';$('bdg').classList.toggle('on',z.badges);document.documentElement.style.setProperty('--fs',z.fs+'px');$('rows').value=z.rows;$('rowsv').textContent=z.rows;$('fsz').value=z.fs;$('fsv').textContent=z.fs+'px';
   $('sw').innerHTML=PAL.map(([n,h])=>`<label class="${z.colors.includes(n)?'':'off'}"><input type="checkbox" data-c="${n}"${z.colors.includes(n)?' checked':''}><i style="background:${h}"></i>${n}</label>`).join('')};
 $('role').onclick=e=>{const b=e.target.closest('[data-r]');if(!b)return;S.set.role=b.dataset.r;save();applySet();render()};
 $('bdg').onclick=()=>{S.set.badges=!S.set.badges;save();applySet();render()};
+{const g=$('grip');let y0=0,h0=0;
+  const setH=h=>{h=Math.max(160,Math.min(2400,Math.round(h)));S.set.ph=h;document.documentElement.style.setProperty('--ph',h+'px');save()};
+  g.addEventListener('pointerdown',e=>{y0=e.clientY;h0=$('msgs').offsetHeight;g.setPointerCapture(e.pointerId);g.classList.add('drag');document.body.classList.add('dragging')});
+  g.addEventListener('pointermove',e=>{if(g.classList.contains('drag'))setH(h0+e.clientY-y0)});
+  const end=()=>{g.classList.remove('drag');document.body.classList.remove('dragging')};
+  g.addEventListener('pointerup',end);g.addEventListener('pointercancel',end);
+  g.addEventListener('dblclick',()=>{S.set.ph=0;document.documentElement.style.removeProperty('--ph');save();toast('Panel height reset')});
+  g.addEventListener('keydown',e=>{if(e.key==='ArrowDown'||e.key==='ArrowUp'){e.preventDefault();setH($('msgs').offsetHeight+(e.key==='ArrowDown'?40:-40))}});}
 $('rows').oninput=e=>{S.set.rows=+e.target.value;$('rowsv').textContent=S.set.rows;save();render()};
 $('fsz').oninput=e=>{S.set.fs=+e.target.value;document.documentElement.style.setProperty('--fs',S.set.fs+'px');$('fsv').textContent=S.set.fs+'px';save();render()};
 $('sw').onchange=e=>{const n=e.target.dataset.c;if(!n)return;const on=S.set.colors.filter(x=>x!==n);
