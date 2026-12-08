@@ -36,6 +36,7 @@ input{cursor:text;font-weight:500;font-size:16px;width:220px}input::placeholder{
 .pill:hover,.round:hover{border-color:#4a4a55}.pill.on{border-color:var(--pink);color:var(--pink)}
 :focus-visible{outline:2px solid var(--vio);outline-offset:2px}
 .grid{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);gap:22px;align-items:start}
+.grid.swap{grid-template-columns:minmax(0,1fr) minmax(0,1.05fr)}.grid.swap>section:first-child{order:2}
 .panel-h{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;gap:10px}
 .panel-h .pill{height:34px;font-size:12px;padding:0 14px}
 .tag{font-size:12px;color:var(--mute);border:1px solid var(--line);border-radius:99px;padding:5px 12px}
@@ -92,7 +93,7 @@ body.dragging{user-select:none;cursor:ns-resize}body.overlay .grip{display:none}
 @media(prefers-reduced-motion:reduce){.modal.open{animation:none}}
 .credit{margin-top:18px;text-align:center;font-size:14px;color:var(--mute)}.credit a{color:var(--pink);font-weight:700;text-decoration:none;text-shadow:0 0 14px #f472d088}.credit a:hover{text-decoration:underline}
 .foot code{color:#ddd;background:#16161b;padding:2px 6px;border-radius:6px}
-@media(max-width:860px){.grid{grid-template-columns:minmax(0,1fr)}.msgs{height:var(--ph,420px)}}
+@media(max-width:860px){.grid,.grid.swap{grid-template-columns:minmax(0,1fr)}.grid.swap>section:first-child{order:0}.msgs{height:var(--ph,420px)}}
 @media(max-width:520px){input{width:100%}.meta .ct{display:none}.row{padding:12px}}
 @media(prefers-reduced-motion:reduce){.live.on i{animation:none}.row{transition:none}}
 </style>
@@ -119,10 +120,11 @@ body.dragging{user-select:none;cursor:ns-resize}body.overlay .grip{display:none}
     <div><h3>Chatters shown before scrolling <output id="rowsv"></output></h3><input type="range" id="rows" min="1" max="20" step="1" aria-label="Chatters shown before scrolling"></div>
     <div><h3>Font size <output id="fsv"></output></h3><input type="range" id="fsz" min="12" max="26" step="1" aria-label="Font size"></div>
     <div><h3>Show in feed</h3><div class="seg" id="role"></div></div>
+    <div><h3>Layout</h3><button class="pill" id="swap"></button></div>
     <div><h3>Badges</h3><button class="pill" id="bdg"></button></div>
     <div class="wide"><h3>Name colors allowed (names using an unchecked color switch to the closest allowed one)</h3><div class="sw" id="sw"></div></div>
   </div>
-  <div class="grid">
+  <div class="grid" id="grid">
     <section>
       <div class="panel-h"><button class="pill" id="ord" title="Flip feed order"></button><span class="tag" id="cnt">0 chatters</span></div>
       <div class="list" id="feed"></div>
@@ -193,7 +195,7 @@ const PAL=[['Pink','#f472d0'],['Hot pink','#ff69b4'],['Violet','#a78bfa'],['Purp
 const rgb=h=>{h=h.replace('#','');if(h.length===3)h=h.replace(/./g,'$&$&');const n=parseInt(h,16);return[n>>16&255,n>>8&255,n&255]};
 const dist=(a,b)=>{a=rgb(a);b=rgb(b);return(a[0]-b[0])**2*2+(a[1]-b[1])**2*4+(a[2]-b[2])**2*3};
 const KEY='firstchatters.v1';
-const DEF={ph:0,role:'all',badges:true,newestTop:true,rows:10,fs:15,colors:PAL.map(p=>p[0])};
+const DEF={swap:false,ph:0,role:'all',badges:true,newestTop:true,rows:10,fs:15,colors:PAL.map(p=>p[0])};
 let S={channel:'',chatters:[],msgs:[],hideBots:false,started:Date.now(),set:{...DEF}};
 let sel=null,ws=null,demoT=null,retry=0,want=false;
 const load=()=>{try{const v=JSON.parse(localStorage.getItem(KEY));if(v&&v.chatters)S=Object.assign(S,v)}catch(e){}S.set=Object.assign({...DEF},S.set||{})};
@@ -321,7 +323,7 @@ $('tabs').onclick=e=>{const b=e.target.closest('[data-t]');if(!b)return;for(cons
 const flip=()=>{S.set.newestTop=!S.set.newestTop;save();render();$('feed').scrollTop=S.set.newestTop?0:1e9};
 $('ord').onclick=flip;$('ord2').onclick=flip;
 $('setb').onclick=()=>{const o=$('set').classList.toggle('open');$('setb').classList.toggle('on',o);$('setb').setAttribute('aria-expanded',o)};
-const applySet=()=>{const z=S.set;document.documentElement.style.setProperty('--ph',z.ph?z.ph+'px':'');if(!z.ph)document.documentElement.style.removeProperty('--ph');$('role').innerHTML=ROLES.map(([k,t])=>`<button class="pill${z.role===k?' on':''}" data-r="${k}" aria-pressed="${z.role===k}">${t}</button>`).join('');$('bdg').textContent=z.badges?'Showing badges':'Badges hidden';$('bdg').classList.toggle('on',z.badges);document.documentElement.style.setProperty('--fs',z.fs+'px');$('rows').value=z.rows;$('rowsv').textContent=z.rows;$('fsz').value=z.fs;$('fsv').textContent=z.fs+'px';
+const applySet=()=>{const z=S.set;$('grid').classList.toggle('swap',z.swap);$('swap').textContent=z.swap?'⇄ Chat left · Feed right':'⇄ Feed left · Chat right';document.documentElement.style.setProperty('--ph',z.ph?z.ph+'px':'');if(!z.ph)document.documentElement.style.removeProperty('--ph');$('role').innerHTML=ROLES.map(([k,t])=>`<button class="pill${z.role===k?' on':''}" data-r="${k}" aria-pressed="${z.role===k}">${t}</button>`).join('');$('bdg').textContent=z.badges?'Showing badges':'Badges hidden';$('bdg').classList.toggle('on',z.badges);document.documentElement.style.setProperty('--fs',z.fs+'px');$('rows').value=z.rows;$('rowsv').textContent=z.rows;$('fsz').value=z.fs;$('fsv').textContent=z.fs+'px';
   $('sw').innerHTML=PAL.map(([n,h])=>`<label class="${z.colors.includes(n)?'':'off'}"><input type="checkbox" data-c="${n}"${z.colors.includes(n)?' checked':''}><i style="background:${h}"></i>${n}</label>`).join('')};
 $('role').onclick=e=>{const b=e.target.closest('[data-r]');if(!b)return;S.set.role=b.dataset.r;save();applySet();render()};
 $('bdg').onclick=()=>{S.set.badges=!S.set.badges;save();applySet();render()};
@@ -333,6 +335,7 @@ $('bdg').onclick=()=>{S.set.badges=!S.set.badges;save();applySet();render()};
   g.addEventListener('pointerup',end);g.addEventListener('pointercancel',end);
   g.addEventListener('dblclick',()=>{S.set.ph=0;document.documentElement.style.removeProperty('--ph');save();toast('Panel height reset')});
   g.addEventListener('keydown',e=>{if(e.key==='ArrowDown'||e.key==='ArrowUp'){e.preventDefault();setH($('msgs').offsetHeight+(e.key==='ArrowDown'?40:-40))}});}
+$('swap').onclick=()=>{S.set.swap=!S.set.swap;save();applySet()};
 $('rows').oninput=e=>{S.set.rows=+e.target.value;$('rowsv').textContent=S.set.rows;save();render()};
 $('fsz').oninput=e=>{S.set.fs=+e.target.value;document.documentElement.style.setProperty('--fs',S.set.fs+'px');$('fsv').textContent=S.set.fs+'px';save();render()};
 $('sw').onchange=e=>{const n=e.target.dataset.c;if(!n)return;const on=S.set.colors.filter(x=>x!==n);
