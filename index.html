@@ -4,7 +4,23 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>First Chatters</title>
+<title>First Chatters: Never Miss a Twitch Chat Message</title>
+<meta name="description" content="Free Twitch and Kick chat tool that lists first time chatters in the order they spoke, so you never miss a hello. Works as an OBS browser source or overlay. No login.">
+<link rel="canonical" href="https://firstchatters.live/">
+<meta name="theme-color" content="#050507">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="firstchatters.live">
+<meta property="og:url" content="https://firstchatters.live/">
+<meta property="og:title" content="First Chatters: Never Miss a Twitch Chat Message">
+<meta property="og:description" content="Free Twitch and Kick chat tool that lists first time chatters in the order they spoke, so you never miss a hello. Works as an OBS browser source or overlay. No login.">
+<meta property="og:image" content="https://firstchatters.live/og-image.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="firstchatters.live: a feed of Twitch chatters in the order they first spoke">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="First Chatters: Never Miss a Twitch Chat Message">
+<meta name="twitter:description" content="Free Twitch and Kick chat tool that lists first time chatters in the order they spoke, so you never miss a hello. Works as an OBS browser source or overlay. No login.">
+<meta name="twitter:image" content="https://firstchatters.live/og-image.png">
 <meta name="claude:search" content="A live Twitch chat companion that lists every chatter in the order they first spoke this stream, so a streamer never misses a hello. Click a name to highlight them and see only their messages. Dark rounded interface with stacked rows and a pink and purple glow, like a music tracker playlist.">
 <link rel="icon" type="image/svg+xml" href="favicon.svg">
 <link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png">
@@ -123,7 +139,14 @@ body.flash::after{animation:flash 1.4s ease-out}@keyframes flash{0%{box-shadow:i
 .ver{display:flex;align-items:baseline;gap:10px;margin:14px 0 2px}.ver b{font-size:16px}.ver span{font-size:12px;color:var(--mute)}
 .newb{font-size:10px;font-weight:700;color:var(--bg);background:var(--acc);border-radius:6px;padding:1px 6px}
 @media(prefers-reduced-motion:reduce){body.flash::after{animation:none}}
+.faq{margin-top:34px;padding-top:22px;border-top:1px solid var(--line);max-width:780px;margin-left:auto;margin-right:auto;font-size:14px;color:var(--sub3)}
+.faq h2{font-size:20px;font-weight:800;letter-spacing:-.4px;margin:0 0 6px;color:var(--ink)}.faq>p{margin:0 0 14px;color:var(--sub)}
+.faq details{border:1px solid var(--line);border-radius:14px;background:var(--s1);margin:8px 0;padding:0 16px}
+.faq summary{cursor:pointer;font-weight:600;color:var(--ink);padding:12px 0;list-style-position:inside}.faq details[open] summary{color:var(--acct)}
+.faq details p,.faq details ol{margin:0 0 12px}.faq code{color:var(--sub);background:var(--code);padding:1px 6px;border-radius:6px;overflow-wrap:anywhere}
+body.overlay .faq{display:none}
 </style>
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebApplication","name":"First Chatters","url":"https://firstchatters.live/","applicationCategory":"UtilitiesApplication","operatingSystem":"Any (web browser)","description":"Free Twitch and Kick chat tool that lists first time chatters in the order they spoke, so you never miss a hello. Works as an OBS browser source or overlay. No login.","image":"https://firstchatters.live/og-image.png","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"}},{"@type":"FAQPage","mainEntity":[{"@type":"Question","name":"How do I add First Chatters to OBS?","acceptedAnswer":{"@type":"Answer","text":"For a private panel, open Docks, Custom Browser Docks and paste https://firstchatters.live/?channel=yourname. For an on-stream overlay, add a Browser source with https://firstchatters.live/?channel=yourname&overlay=1 at 1200 x 900. The background turns see-through."}},{"@type":"Question","name":"Is it free? Do I need to log in?","acceptedAnswer":{"@type":"Answer","text":"Yes, it's completely free, and there's no login. It reads public chat anonymously, never posts, and keeps your list only in your own browser."}},{"@type":"Question","name":"Does it work with Kick?","acceptedAnswer":{"@type":"Answer","text":"Yes. Use the Twitch / Kick switch next to the channel box, or link to https://firstchatters.live/?kick=yourname."}},{"@type":"Question","name":"How does it spot first time chatters?","acceptedAnswer":{"@type":"Answer","text":"On Twitch, people chatting in your channel for the first time ever get a wave, and you can filter the feed to show only them. Kick doesn't share that info, so waves are Twitch-only."}},{"@type":"Question","name":"Can my mods use it too?","acceptedAnswer":{"@type":"Answer","text":"Yes. Anyone can open your channel on firstchatters.live from their own browser and work through the feed with you."}}]}]}</script>
 </head>
 <body>
 <div class="wrap">
@@ -170,6 +193,17 @@ body.flash::after{animation:flash 1.4s ease-out}@keyframes flash{0%{box-shadow:i
   </div>
   <div class="grip" id="grip" role="separator" aria-orientation="horizontal" aria-label="Drag to resize the chat panel" title="Drag to resize · double-click to reset" tabindex="0"><i></i></div>
   <div class="foot"><button class="pill" id="demo" style="margin-bottom:12px">Demo chat</button><br>Reads chat anonymously, so no login or password is needed. Glowing rows haven't been marked seen yet: tap the check once you've said hi. Works with Twitch and Kick. For OBS, add <code>https://firstchatters.live/?channel=yourname</code> (or <code>?kick=yourname</code>) as a Browser source, or <code>&amp;overlay=1</code> for a see-through background. Not affiliated with or endorsed by Twitch.</div>
+  <section class="faq" id="faq" aria-labelledby="faqh">
+    <h2 id="faqh">What is First Chatters?</h2>
+    <p>First Chatters is a free Twitch and Kick chat tool for streamers. It lists everyone who talks in your chat in the order they first spoke this stream, so first time chatters and regulars never get buried. No login, no download: type your channel name and press play.</p>
+    <details><summary>How do I add First Chatters to OBS?</summary>
+      <ol><li>For a private panel, open Docks → Custom Browser Docks and paste <code>https://firstchatters.live/?channel=yourname</code>.</li>
+      <li>For an on-stream overlay, add a Browser source with <code>https://firstchatters.live/?channel=yourname&amp;overlay=1</code> at 1200 × 900. The background turns see-through.</li></ol></details>
+    <details><summary>Is it free? Do I need to log in?</summary><p>Yes, it's completely free, and there's no login. It reads public chat anonymously, never posts, and keeps your list only in your own browser.</p></details>
+    <details><summary>Does it work with Kick?</summary><p>Yes. Use the Twitch / Kick switch next to the channel box, or link to <code>https://firstchatters.live/?kick=yourname</code>.</p></details>
+    <details><summary>How does it spot first time chatters?</summary><p>On Twitch, people chatting in your channel for the first time ever get a 👋 wave, and you can filter the feed to show only them. Kick doesn't share that info, so waves are Twitch-only.</p></details>
+    <details><summary>Can my mods use it too?</summary><p>Yes. Anyone can open your channel on firstchatters.live from their own browser and work through the feed with you.</p></details>
+  </section>
   <div class="credit">Created by <a href="https://guns.lol/laqqy" target="_blank" rel="noopener">Laqqy</a></div>
   <div class="credit" style="margin-top:6px"><a href="https://ko-fi.com/laqqy" target="_blank" rel="noopener">Made by a streamer, for streamers</a></div>
 </div>
